@@ -22,7 +22,7 @@ import (
 	"log/slog"
 	"net/http"
 
-	"github.com/asama-ai/numanode_exporter/collector"
+	"github.com/asama-ai/numanode_exporter/controller"
 	"github.com/prometheus/client_golang/prometheus"
 	promcollectors "github.com/prometheus/client_golang/prometheus/collectors"
 	"github.com/prometheus/client_golang/prometheus/promhttp"
@@ -60,7 +60,7 @@ func newHandler(includeExporterMetrics bool, logger *slog.Logger) (*handler, err
 		)
 	}
 
-	nc, err := collector.NewNumanodeCollector(logger)
+	nc, err := controller.NewNumanodeCollector(logger)
 	if err != nil {
 		return nil, fmt.Errorf("couldn't create collector: %s", err)
 	}
