@@ -12,11 +12,11 @@ import (
 
 // TestNewTopologyMetric tests that NewTopologyMetric creates a metric with correct configuration
 func TestNewTopologyMetric(t *testing.T) {
-	metric := metrics.NewTopologyMetric()
+	metric := metrics.NewNumaMetric()
 
 	// Test that metric is not nil
 	if metric == nil {
-		t.Fatal("NewTopologyMetric() returned nil")
+		t.Fatal("NewNumaMetric() returned nil")
 	}
 
 	// Set a test value so the metric appears in Gather()
@@ -42,13 +42,13 @@ func TestNewTopologyMetric(t *testing.T) {
 	mf := metricFamilies[0]
 
 	// Verify metric name
-	expectedName := "numa_topology_info"
+	expectedName := "numa_info"
 	if *mf.Name != expectedName {
 		t.Errorf("Expected metric name %q, got %q", expectedName, *mf.Name)
 	}
 
 	// Verify metric help text
-	expectedHelp := "NUMA topology information showing node, CPU, core, socket, and thread siblings. Value is always 1."
+	expectedHelp := "NUMA information showing node, CPU, core, socket, and thread siblings. Value is always 1."
 	if *mf.Help != expectedHelp {
 		t.Errorf("Expected help text %q, got %q", expectedHelp, *mf.Help)
 	}
@@ -80,7 +80,7 @@ func TestNewTopologyMetric(t *testing.T) {
 
 // TestFormatTopologyMetrics tests that FormatTopologyMetrics correctly formats NUMA node data
 func TestFormatTopologyMetrics(t *testing.T) {
-	metric := metrics.NewTopologyMetric()
+	metric := metrics.NewNumaMetric()
 
 	// Create test data
 	testNodes := []*model.NUMANode{
@@ -121,7 +121,7 @@ func TestFormatTopologyMetrics(t *testing.T) {
 	}
 
 	// Format metrics
-	metrics.FormatTopologyMetrics(metric, testNodes)
+	metrics.FormatNumaInfoMetrics(metric, testNodes)
 
 	// Create registry and register metric
 	registry := prometheus.NewPedanticRegistry()
@@ -214,11 +214,11 @@ func TestFormatTopologyMetrics(t *testing.T) {
 
 // TestFormatTopologyMetricsEmptyNodes tests behavior with empty node list
 func TestFormatTopologyMetricsEmptyNodes(t *testing.T) {
-	metric := metrics.NewTopologyMetric()
+	metric := metrics.NewNumaMetric()
 
 	// Test with empty nodes
 	emptyNodes := []*model.NUMANode{}
-	metrics.FormatTopologyMetrics(metric, emptyNodes)
+	metrics.FormatNumaInfoMetrics(metric, emptyNodes)
 
 	// Create registry and register metric
 	registry := prometheus.NewPedanticRegistry()
@@ -240,7 +240,7 @@ func TestFormatTopologyMetricsEmptyNodes(t *testing.T) {
 
 // TestFormatTopologyMetricsNodeWithNoCPUs tests behavior with node that has no CPUs
 func TestFormatTopologyMetricsNodeWithNoCPUs(t *testing.T) {
-	metric := metrics.NewTopologyMetric()
+	metric := metrics.NewNumaMetric()
 
 	// Test with node that has no CPUs
 	nodesWithNoCPUs := []*model.NUMANode{
@@ -250,7 +250,7 @@ func TestFormatTopologyMetricsNodeWithNoCPUs(t *testing.T) {
 		},
 	}
 
-	metrics.FormatTopologyMetrics(metric, nodesWithNoCPUs)
+	metrics.FormatNumaInfoMetrics(metric, nodesWithNoCPUs)
 
 	// Create registry and register metric
 	registry := prometheus.NewPedanticRegistry()
@@ -272,7 +272,7 @@ func TestFormatTopologyMetricsNodeWithNoCPUs(t *testing.T) {
 
 // TestFormatTopologyMetricsMultipleNodes tests formatting with multiple nodes
 func TestFormatTopologyMetricsMultipleNodes(t *testing.T) {
-	metric := metrics.NewTopologyMetric()
+	metric := metrics.NewNumaMetric()
 
 	// Create test data with multiple nodes
 	testNodes := []*model.NUMANode{
@@ -299,7 +299,7 @@ func TestFormatTopologyMetricsMultipleNodes(t *testing.T) {
 		},
 	}
 
-	metrics.FormatTopologyMetrics(metric, testNodes)
+	metrics.FormatNumaInfoMetrics(metric, testNodes)
 
 	// Verify all metrics are set correctly
 	registry := prometheus.NewPedanticRegistry()

@@ -11,41 +11,41 @@ import (
 // NumanodeCollector implements prometheus.Collector interface
 // It coordinates the Model (data) and View (formatting) layers
 type NumanodeCollector struct {
-	modelService   *model.Service
-	topologyMetric *prometheus.GaugeVec
-	logger         *slog.Logger
+	modelService *model.Service
+	numaMetric   *prometheus.GaugeVec
+	logger       *slog.Logger
 }
 
 // NewNumanodeCollector creates a new Prometheus collector
 func NewNumanodeCollector(logger *slog.Logger) (*NumanodeCollector, error) {
 	return &NumanodeCollector{
-		modelService:   model.NewService(logger),
-		topologyMetric: metrics.NewTopologyMetric(),
-		logger:         logger,
+		modelService: model.NewService(logger),
+		numaMetric:   metrics.NewNumaMetric(),
+		logger:       logger,
 	}, nil
 }
 
 // Describe implements prometheus.Collector interface
 func (nc *NumanodeCollector) Describe(ch chan<- *prometheus.Desc) {
-	nc.topologyMetric.Describe(ch)
+	nc.numaMetric.Describe(ch)
 }
 
 // Collect implements prometheus.Collector interface
 func (nc *NumanodeCollector) Collect(ch chan<- prometheus.Metric) {
-	topologyData, err := nc.modelService.CollectTopology()
+	numaData, err := nc.modelService.CollectNumaInfo()
 	if err != nil {
-		nc.logger.Error("failed to collect topology data", "err", err)
-		nc.topologyMetric.Collect(ch)
+		nc.logger.Error("failed to collect NUMA data", "err", err)
+		nc.numaMetric.Collect(ch)
 		return
 	}
 
-	if len(topologyData) == 0 {
-		nc.logger.Warn("no topology data collected")
-		nc.topologyMetric.Collect(ch)
+	if len(numaData) == 0 {
+		nc.logger.Warn("no NUMA data collected")
+		nc.numaMetric.Collect(ch)
 		return
 	}
 
-	metrics.FormatTopologyMetrics(nc.topologyMetric, topologyData)
+	metrics.FormatNumaInfoMetrics(nc.numaMetric, numaData)
 
-	nc.topologyMetric.Collect(ch)
+	nc.numaMetric.Collect(ch)
 }
