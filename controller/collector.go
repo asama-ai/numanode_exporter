@@ -32,6 +32,9 @@ func (nc *NumanodeCollector) Describe(ch chan<- *prometheus.Desc) {
 
 // Collect implements prometheus.Collector interface
 func (nc *NumanodeCollector) Collect(ch chan<- prometheus.Metric) {
+	// Reset metrics to prevent stale data from previous collections
+	nc.numaMetric.Reset()
+
 	numaData, err := nc.modelService.CollectNumaInfo()
 	if err != nil {
 		nc.logger.Error("failed to collect NUMA data", "err", err)
