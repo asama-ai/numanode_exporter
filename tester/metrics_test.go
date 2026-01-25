@@ -42,13 +42,13 @@ func TestNewTopologyMetric(t *testing.T) {
 	mf := metricFamilies[0]
 
 	// Verify metric name
-	expectedName := "numa_info"
+	expectedName := "numa_node_processor_info"
 	if *mf.Name != expectedName {
 		t.Errorf("Expected metric name %q, got %q", expectedName, *mf.Name)
 	}
 
 	// Verify metric help text
-	expectedHelp := "NUMA information showing node, CPU, core, socket, and thread siblings. Value is always 1."
+	expectedHelp := "NUMA topology information showing node, CPU, core, socket, and thread siblings. Value is always 1."
 	if *mf.Help != expectedHelp {
 		t.Errorf("Expected help text %q, got %q", expectedHelp, *mf.Help)
 	}

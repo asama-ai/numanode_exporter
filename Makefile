@@ -24,7 +24,7 @@ numanode_exporter:
 		-ldflags "$(LDFLAGS)" \
 		$(GOFLAGS) \
 		-o numanode_exporter \
-		numanode_exporter.go
+		.
 
 
 .PHONY: build-small
@@ -38,7 +38,7 @@ numanode_exporter-small:
 		$(GOFLAGS) \
 		-gcflags=all="-l -B" \
 		-o numanode_exporter \
-		numanode_exporter.go
+		.
 
 .PHONY: build-debug
 build-debug: numanode_exporter-debug
@@ -50,7 +50,7 @@ numanode_exporter-debug:
 		-ldflags "-X main.version=${VERSION} -X main.commit=${COMMIT}" \
 		-gcflags=all="-N -l" \
 		-o numanode_exporter \
-		numanode_exporter.go
+		.
 
 .PHONY: install
 install:
