@@ -24,7 +24,7 @@ numanode_exporter:
 		-ldflags "$(LDFLAGS)" \
 		$(GOFLAGS) \
 		-o numanode_exporter \
-		.
+		./cmd/exporter/
 
 
 .PHONY: build-small
@@ -38,7 +38,7 @@ numanode_exporter-small:
 		$(GOFLAGS) \
 		-gcflags=all="-l -B" \
 		-o numanode_exporter \
-		.
+		./cmd/exporter/
 
 .PHONY: build-debug
 build-debug: numanode_exporter-debug
@@ -50,7 +50,7 @@ numanode_exporter-debug:
 		-ldflags "-X main.version=${VERSION} -X main.commit=${COMMIT}" \
 		-gcflags=all="-N -l" \
 		-o numanode_exporter \
-		.
+		./cmd/exporter/
 
 .PHONY: install
 install:
@@ -58,7 +58,8 @@ install:
 	GOAMD64=${GOAMD64} \
 	go install \
 		-ldflags "$(LDFLAGS)" \
-		$(GOFLAGS)
+		$(GOFLAGS) \
+		./cmd/exporter/
 
 .PHONY: verify
 verify:
