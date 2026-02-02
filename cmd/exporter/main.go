@@ -33,12 +33,10 @@ import (
 )
 
 func main() {
-	cfg := config.ParseFlags()
-	logger := promslog.New(cfg.LogConfig)
-
-	kingpin.Version(version.Print("numanode_exporter"))
 	kingpin.CommandLine.UsageWriter(os.Stdout)
+	cfg := config.ParseFlags()
 
+	logger := promslog.New(cfg.LogConfig)
 	logger.Info("starting numanode_exporter", "version", version.Info())
 	logger.Info("build context", "context", version.BuildContext())
 	if user, err := user.Current(); err == nil && user.Uid == "0" {
