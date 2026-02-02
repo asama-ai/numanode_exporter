@@ -4,6 +4,7 @@ import (
 	"github.com/alecthomas/kingpin/v2"
 	"github.com/prometheus/common/promslog"
 	"github.com/prometheus/common/promslog/flag"
+	"github.com/prometheus/common/version"
 	"github.com/prometheus/exporter-toolkit/web"
 	"github.com/prometheus/exporter-toolkit/web/kingpinflag"
 )
@@ -18,6 +19,7 @@ type Config struct {
 
 // ParseFlags parses command line flags and returns the configuration
 func ParseFlags() *Config {
+	kingpin.Version(version.Print("numanode_exporter"))
 	var (
 		metricsPath = kingpin.Flag(
 			"web.telemetry-path",

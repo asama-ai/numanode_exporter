@@ -33,9 +33,8 @@ import (
 )
 
 func main() {
-	kingpin.Version(version.Print("numanode_exporter"))
 	kingpin.CommandLine.UsageWriter(os.Stdout)
-	cfg := config.ParseFlags()
+	cfg := config.ParseFlags() // registers --version first inside ParseFlags
 	logger := promslog.New(cfg.LogConfig)
 
 	logger.Info("starting numanode_exporter", "version", version.Info())
