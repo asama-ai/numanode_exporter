@@ -86,6 +86,7 @@ func (c *ProcessorTopologyCollector) Describe(ch chan<- *prometheus.Desc) {
 }
 
 func (c *ProcessorTopologyCollector) Collect(ch chan<- prometheus.Metric) {
+	c.topologyMetric.Reset()
 	topologyData, err := c.builder.BuildNUMATopology()
 	if err != nil {
 		c.logger.Error("failed to collect topology data", "err", err)
