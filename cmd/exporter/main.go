@@ -22,58 +22,62 @@ import (
 	"os"
 	"os/user"
 
-	"github.com/prometheus/common/promslog"
-	"github.com/prometheus/common/promslog/flag"
-	"github.com/prometheus/common/version"
-
 	"github.com/alecthomas/kingpin/v2"
+	"github.com/asama-ai/numanode_exporter/internal/config"
+	"github.com/asama-ai/numanode_exporter/internal/metrics"
+	"github.com/asama-ai/numanode_exporter/internal/sysreader"
+	"github.com/asama-ai/numanode_exporter/internal/topology"
+	"github.com/prometheus/common/promslog"
+	"github.com/prometheus/common/version"
 	"github.com/prometheus/exporter-toolkit/web"
-	"github.com/prometheus/exporter-toolkit/web/kingpinflag"
 )
 
 func main() {
-	var (
-		metricsPath = kingpin.Flag(
-			"web.telemetry-path",
-			"Path under which to expose metrics.",
-		).Default("/metrics").String()
-		disableExporterMetrics = kingpin.Flag(
-			"web.disable-exporter-metrics",
-			"Exclude metrics about the exporter itself (promhttp_*, process_*, go_*).",
-		).Bool()
-		toolkitFlags = kingpinflag.AddFlags(kingpin.CommandLine, ":9102")
-	)
-
-	promslogConfig := &promslog.Config{}
-	flag.AddFlags(kingpin.CommandLine, promslogConfig)
-	kingpin.Version(version.Print("numanode_exporter"))
 	kingpin.CommandLine.UsageWriter(os.Stdout)
-	kingpin.HelpFlag.Short('h')
-	kingpin.Parse()
+	cfg := config.ParseFlags()
 
-	logger := promslog.New(promslogConfig)
-
+	logger := promslog.New(cfg.LogConfig)
 	logger.Info("starting numanode_exporter", "version", version.Info())
 	logger.Info("build context", "context", version.BuildContext())
 	if user, err := user.Current(); err == nil && user.Uid == "0" {
 		logger.Warn("Numanode Exporter is running as root user. This exporter is designed to run as unprivileged user, root is not required.")
 	}
 
-	metricsHandler, err := newHandler(!*disableExporterMetrics, logger)
+	// Initialize sysfs reader
+	reader, err := sysreader.NewReader(logger)
+	if err != nil {
+		logger.Error("Failed to create sysfs reader", "err", err)
+		os.Exit(1)
+	}
+
+	topologyBuilder, err := topology.NewBuilder(reader, logger)
+	if err != nil {
+		logger.Error("Failed to create topology builder", "err", err)
+		os.Exit(1)
+	}
+
+	collector, err := metrics.NewCollector(topologyBuilder, logger)
+	if err != nil {
+		logger.Error("Failed to create metrics collector", "err", err)
+		os.Exit(1)
+	}
+
+	// Create metrics handler (resource-agnostic; uses composed collector)
+	metricsHandler, err := metrics.NewHandler(!cfg.DisableExporterMetrics, logger, collector)
 	if err != nil {
 		logger.Error("Failed to create metrics handler", "err", err)
 		os.Exit(1)
 	}
 
-	http.Handle(*metricsPath, metricsHandler)
-	if *metricsPath != "/" {
+	http.Handle(cfg.MetricsPath, metricsHandler)
+	if cfg.MetricsPath != "/" {
 		landingConfig := web.LandingConfig{
 			Name:        "Numanode Exporter",
 			Description: "Prometheus Numanode Topology Exporter",
 			Version:     version.Info(),
 			Links: []web.LandingLinks{
 				{
-					Address: *metricsPath,
+					Address: cfg.MetricsPath,
 					Text:    "Metrics",
 				},
 			},
@@ -87,7 +91,7 @@ func main() {
 	}
 
 	server := &http.Server{}
-	if err := web.ListenAndServe(server, toolkitFlags, logger); err != nil {
+	if err := web.ListenAndServe(server, cfg.ToolkitFlags, logger); err != nil {
 		logger.Error("Server error", "err", err)
 		os.Exit(1)
 	}
