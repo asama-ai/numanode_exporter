@@ -33,6 +33,7 @@ import (
 )
 
 func main() {
+	kingpin.Version(version.Print("numanode_exporter"))
 	kingpin.CommandLine.UsageWriter(os.Stdout)
 	cfg := config.ParseFlags()
 	logger := promslog.New(cfg.LogConfig)
