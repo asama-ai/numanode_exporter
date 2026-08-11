@@ -18,7 +18,6 @@ package main
 
 import (
 	"net/http"
-	_ "net/http/pprof"
 	"os"
 	"os/user"
 
